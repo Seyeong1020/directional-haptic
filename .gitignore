@@ -1,0 +1,20 @@
+# ESP-IDF
+build/
+sdkconfig
+sdkconfig.old
+managed_components/
+
+# Python
+.venv/
+.venv-dsp/
+venv/
+__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+
+# Temporary files
+*.log
+*.o
+*.out
