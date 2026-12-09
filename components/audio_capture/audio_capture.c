@@ -1,5 +1,7 @@
 #include "audio_capture.h"
 #include "driver/i2s_std.h"
+#include "esp_log.h"
+#include "driver/gpio.h"
 
 #define I2S_BCLK_PIN 7
 #define I2S_WS_PIN   8
@@ -90,5 +92,34 @@ esp_err_t audio_capture_read(
         right[i] = rx_buffer[2 * i + 1] >> 8;
     }
 
+    static unsigned int count = 0;
+
+    if (++count % 10 == 0 && sample_count >= 4) {
+        ESP_LOGI(
+            "RAW",
+            "L: %ld %ld %ld %ld | R: %ld %ld %ld %ld",
+            (long)left[0],
+            (long)left[1],
+            (long)left[2],
+            (long)left[3],
+            (long)right[0],
+            (long)right[1],
+            (long)right[2],
+            (long)right[3]
+        );
+
+        int high = 0;
+        int low = 0;
+
+        for (int i = 0; i < 10000; i++) {
+            if (gpio_get_level(I2S_SD_PIN)) {
+                high++;
+            } else {
+                low++;
+            }
+        }
+
+        ESP_LOGI("MIC_SD", "HIGH: %d | LOW: %d", high, low);
+    }
     return ESP_OK;
 }

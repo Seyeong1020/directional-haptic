@@ -5,6 +5,7 @@
 #include "gcc_phat.h"
 #include "doa.h"
 #include "esp_timer.h"
+#include "esp_log.h"
 
 static int32_t left[AUDIO_FRAME_SIZE];
 static int32_t right[AUDIO_FRAME_SIZE];
@@ -68,6 +69,22 @@ esp_err_t audio_dsp_read(direction_result_t *result)
         &gcc_result,
         timestamp_ms
     );
+
+    static unsigned int debug_count = 0;
+
+    if (++debug_count % 10 == 0) {
+        ESP_LOGI(
+            "DEBUG",
+            "L_RMS: %.6f | R_RMS: %.6f | "
+            "VAD: %d | Lag: %d | Peak: %.4f | Valid: %d",
+            vad.left_rms,
+            vad.right_rms,
+            (int)vad.active,
+            gcc_result.lag,
+            gcc_result.peak,
+            (int)gcc_result.valid
+        );
+    }
 
     return ESP_OK;
 }
