@@ -14,9 +14,12 @@
 import argparse
 import csv
 from collections import deque
+from pathlib import Path
+import re
 from statistics import mean
 
 EXPECT = {"LEFT": "VIB_LEFT", "RIGHT": "VIB_RIGHT", "CENTER": "VIB_BOTH"}
+ANSI_ESCAPE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 
 
 class Filter:
@@ -64,14 +67,14 @@ def parse(path):
     D, T, H = [], [], []
     with open(path, errors="ignore") as fh:
         for line in fh:
-            p = line.strip().split(",")
+            p = ANSI_ESCAPE.sub("", line).strip().split(",")
             try:
                 if p[0] == "D" and len(p) == 6:
                     D.append((int(p[1]), p[2], float(p[3])))
                 elif p[0] == "T" and len(p) == 3:
                     T.append((int(p[1]), p[2]))
                 elif p[0] == "H" and len(p) == 4:
-                    H.append(int(p[3]))
+                    H.append((int(p[1]), p[2], int(p[3])))
             except ValueError:
                 continue
     return D, sorted(T), H
@@ -99,18 +102,31 @@ def evaluate(events, truth, max_delay):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("log")
+    ap.add_argument("log", type=Path)
     ap.add_argument("--windows", type=int, nargs="+", default=[0, 200, 500, 800])
     ap.add_argument("--min-votes", type=int, default=2)
     ap.add_argument("--min-conf", type=float, default=0.3)
     ap.add_argument("--silence", type=int, default=3000)
     ap.add_argument("--max-delay", type=int, default=2000, help="이 시간 안의 진동만 감지 성공으로 인정 [ms]")
     ap.add_argument("--plot", action="store_true")
-    ap.add_argument("--csv")
+    ap.add_argument("--csv", type=Path)
+    ap.add_argument("--haptic-csv", type=Path, help="Export recorded PWM events and their latency")
     a = ap.parse_args()
 
+    paths = [path.resolve() for path in (a.log, a.csv, a.haptic_csv) if path is not None]
+    if len(paths) != len(set(paths)):
+        ap.error("input log and output CSV files must use different paths")
+
     D, T, H = parse(a.log)
+    if a.haptic_csv:
+        a.haptic_csv.parent.mkdir(parents=True, exist_ok=True)
+        with a.haptic_csv.open("w", newline="", encoding="utf-8") as fh:
+            wr = csv.writer(fh)
+            wr.writerow(["timestamp_ms", "event", "latency_us"])
+            wr.writerows(H)
     if not D or not T:
+        if a.haptic_csv and not (a.csv or a.plot):
+            return
         raise SystemExit("D 또는 T 로그가 없습니다.")
 
     rows = []
@@ -129,11 +145,13 @@ def main():
         print(f"{w:>7} {ch:>8} {det:>9} {rate:>7.1%} {fv:>10} {md:>14.0f}")
 
     if H:
-        print(f"\n장치 내부 지연(방향 입력 처리 -> 모터 ON): mean {mean(H)/1000:.2f} ms, max {max(H)/1000:.2f} ms (n={len(H)})")
+        latencies = [latency for _, _, latency in H]
+        print(f"\n장치 내부 지연(방향 입력 처리 -> 모터 ON): mean {mean(latencies)/1000:.2f} ms, max {max(latencies)/1000:.2f} ms (n={len(latencies)})")
     print("※ mean_delay_ms = 정답 변화 시각 -> 진동 이벤트 확정 시각. 모터 구동 시간은 별도(H 로그).")
 
     if a.csv:
-        with open(a.csv, "w", newline="") as fh:
+        a.csv.parent.mkdir(parents=True, exist_ok=True)
+        with a.csv.open("w", newline="", encoding="utf-8") as fh:
             wr = csv.writer(fh)
             wr.writerow(["window_ms", "changes", "detected", "rate", "false_vib", "mean_delay_ms"])
             wr.writerows(rows)

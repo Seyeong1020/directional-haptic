@@ -72,3 +72,30 @@
 | 실험 라벨 | `T,시각_ms,기준방향` |
 
 햅틱 로그의 지연은 방향 태스크가 큐에서 결과를 꺼낸 시점부터 햅틱 태스크가 PWM 출력을 갱신한 직후까지다. 실제 진동이 시작되는 시각과 마이크 입력부터의 전체 지연은 보드 실험에서 따로 측정한다.
+
+## 5. 실험 로그 저장과 분석
+
+ESP-IDF 환경을 활성화한 터미널에서 아래 명령으로 기록하고, 실험이 끝나면 `Ctrl+]`로 모니터를 닫는다. 기본 포트는 `ESPPORT` 환경 변수 또는 `/dev/ttyUSB0`이다. 다른 포트를 쓰면 실행 이름 뒤에 지정한다.
+
+```sh
+bash experiments/run.sh record real_001
+bash experiments/run.sh analyze real_001
+```
+
+포트와 실험 조건을 함께 지정할 수도 있다.
+
+```sh
+bash experiments/run.sh record real_002 /dev/ttyACM0 \
+    --mic-spacing-cm 10 --speaker-distance-cm 100 --notes "조용한 실내"
+```
+
+`data/raw/real_001.log`에 모니터 출력이 저장되고, 같은 이름의 `.csv`에 실험 조건과 현재 소스 커밋이 기록된다. 기본 기록 모드는 실제 마이크이며, 모의 입력을 사용한 실험은 `--mode mock`을 붙인다. 반복 실험에는 새 실행 이름을 사용한다.
+
+```sh
+python3 experiments/analyze_latency.py data/raw/real_001.log \
+  --windows 0 200 500 800 \
+  --csv data/processed/real_001_summary.csv \
+  --haptic-csv data/processed/real_001_haptic.csv
+```
+
+요약 CSV는 방향 로그에 안정화 시간을 바꿔 적용하고 실험 라벨과 비교한 감지율, 오진동 수, 평균 지연을 담는다. 햅틱 CSV는 보드가 기록한 PWM 출력 이벤트와 지연을 이벤트별로 담는다.
