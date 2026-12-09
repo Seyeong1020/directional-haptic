@@ -56,7 +56,7 @@ ESP-IDF 환경 활성화 후 실행:
 - [x] DOA 방향 분류 구현
 - [x] Audio/DSP 가상 데이터 통합 테스트
 - [ ] 실제 마이크 입력 검증
-- [ ] System/Haptic 모듈 통합
+- [x] System/Haptic 모듈 통합
 - [ ] 성능 평가 및 최적화
 
 ## Interface
@@ -64,3 +64,5 @@ ESP-IDF 환경 활성화 후 실행:
 Audio/DSP 모듈은 `direction_result_t`를 통해 원시 방향 추정 결과를 전달한다.
 
 자세한 인터페이스는 `docs/interface.md`를 참고한다.
+
+마이크 기본 핀은 BCLK 4, WS 5, SD 6이며 모터 기본 핀은 왼쪽 7, 오른쪽 8이다. 실제 배선에 맞춰 `idf.py menuconfig`의 Directional Haptic 메뉴에서 모터 핀을 설정한다. 모의 방향 입력도 같은 메뉴에서 선택할 수 있다.

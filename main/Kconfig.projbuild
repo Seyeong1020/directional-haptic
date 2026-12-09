@@ -1,0 +1,48 @@
+menu "Directional Haptic"
+
+    config DH_USE_MOCK_SOURCE
+        bool "Use mock direction source (A의 DSP 없이 B 단독 테스트)"
+        default n
+
+    config DH_STABILIZE_MS
+        int "Stabilization window [ms] (0 = filter off)"
+        default 500
+
+    config DH_MIN_VOTES
+        int "Minimum valid votes to confirm"
+        default 2
+
+    config DH_MIN_CONFIDENCE_PCT
+        int "Minimum confidence [%]"
+        default 30
+
+    config DH_SILENCE_RESET_MS
+        int "Silence time to reset previous direction [ms]"
+        default 3000
+
+    config DH_MOTOR_LEFT_GPIO
+        int "Left motor GPIO"
+        default 7
+
+    config DH_MOTOR_RIGHT_GPIO
+        int "Right motor GPIO"
+        default 8
+
+    config DH_PULSE_MS
+        int "Vibration pulse length [ms]"
+        default 200
+
+    config DH_COOLDOWN_MS
+        int "Minimum gap between pulses [ms]"
+        default 100
+
+    config DH_DUTY_PERCENT
+        int "PWM duty [%]"
+        range 10 100
+        default 100
+
+    config DH_MARK_BUTTON_GPIO
+        int "Truth-label button GPIO (BOOT=0), real-mic 실험용"
+        default 0
+
+endmenu
