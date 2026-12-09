@@ -22,11 +22,11 @@ menu "Directional Haptic"
 
     config DH_MOTOR_LEFT_GPIO
         int "Left motor GPIO"
-        default 7
+        default 4
 
     config DH_MOTOR_RIGHT_GPIO
         int "Right motor GPIO"
-        default 8
+        default 5
 
     config DH_PULSE_MS
         int "Vibration pulse length [ms]"
