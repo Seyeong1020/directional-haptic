@@ -15,6 +15,7 @@ typedef struct {
     float tdoa;
     float peak;
     bool valid;
+    float lag_offset;  /* Fractional offset from lag, in samples. */
 } gcc_phat_result_t;
 
 gcc_phat_result_t gcc_phat_estimate(

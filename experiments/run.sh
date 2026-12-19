@@ -19,7 +19,16 @@ case "$action" in
             port=$1
             shift
         fi
-        idf.py -p "$port" monitor 2>&1 |
+        if command -v idf.py >/dev/null 2>&1; then
+            monitor=(idf.py -p "$port" monitor)
+        elif python3 -m esp_idf_monitor --help >/dev/null 2>&1; then
+            monitor=(python3 -m esp_idf_monitor --port "$port" --baud 115200
+                     --target esp32s3 --disable-address-decoding --decode-coredumps disable)
+        else
+            echo "시리얼 모니터를 찾을 수 없습니다. ESP-IDF Python 환경을 활성화하세요." >&2
+            exit 127
+        fi
+        "${monitor[@]}" 2>&1 |
             python3 experiments/record_run.py "$run_id" --mode real "$@"
         ;;
     analyze)

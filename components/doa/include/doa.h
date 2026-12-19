@@ -4,7 +4,7 @@
 #include "gcc_phat.h"
 #include "direction_types.h"
 
-#define DOA_CENTER_THRESHOLD 3
+#define DOA_CENTER_THRESHOLD 0.30f
 #define DOA_MIN_PEAK 0.15f
 
 direction_result_t doa_classify(

@@ -201,10 +201,21 @@ gcc_phat_result_t gcc_phat_estimate(
         return result;
     }
 
+    // Fit a parabola through the peak and its immediate neighbors.
+    if (best_lag > -GCC_MAX_LAG && best_lag < GCC_MAX_LAG) {
+        size_t peak = (GCC_FFT_SIZE + best_lag) % GCC_FFT_SIZE;
+        float before = left_fft[(peak + GCC_FFT_SIZE - 1) % GCC_FFT_SIZE].real;
+        float after = left_fft[(peak + 1) % GCC_FFT_SIZE].real;
+        float curvature = 2.0f * max_peak - before - after;
+        if (curvature > EPSILON) {
+            result.lag_offset = 0.5f * (after - before) / curvature;
+        }
+    }
+
     // 7. Return TDOA
     result.lag = best_lag;
     result.tdoa =
-        (float)best_lag / GCC_SAMPLE_RATE;
+        (best_lag + result.lag_offset) / GCC_SAMPLE_RATE;
 
     result.peak = max_peak;
     result.valid = true;

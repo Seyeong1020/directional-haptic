@@ -7,6 +7,8 @@
 #include "esp_timer.h"
 #include "esp_log.h"
 
+#define CENTER_RMS_RATIO 1.4f
+
 static int32_t left[AUDIO_FRAME_SIZE];
 static int32_t right[AUDIO_FRAME_SIZE];
 
@@ -70,19 +72,30 @@ esp_err_t audio_dsp_read(direction_result_t *result)
         timestamp_ms
     );
 
+    const direction_t lag_direction = result->direction;
+    if (lag_direction == DIR_CENTER) {
+        if (vad.left_rms >= CENTER_RMS_RATIO * vad.right_rms) {
+            result->direction = DIR_LEFT;
+        } else if (vad.right_rms >= CENTER_RMS_RATIO * vad.left_rms) {
+            result->direction = DIR_RIGHT;
+        }
+    }
+
     static unsigned int debug_count = 0;
 
     if (++debug_count % 10 == 0) {
         ESP_LOGI(
             "DEBUG",
             "L_RMS: %.6f | R_RMS: %.6f | "
-            "VAD: %d | Lag: %d | Peak: %.4f | Valid: %d",
+            "VAD: %d | Lag: %.2f | Peak: %.4f | Valid: %d | Dir: %s | RMS fallback: %d",
             vad.left_rms,
             vad.right_rms,
             (int)vad.active,
-            gcc_result.lag,
+            gcc_result.lag + gcc_result.lag_offset,
             gcc_result.peak,
-            (int)gcc_result.valid
+            (int)gcc_result.valid,
+            direction_name(result->direction),
+            (int)(result->direction != lag_direction)
         );
     }
 

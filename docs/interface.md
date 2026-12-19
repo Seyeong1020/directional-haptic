@@ -35,7 +35,7 @@
 | VAD RMS 임계값 | 0.003 |
 | DOA 최소 peak | 0.15 |
 
-유효한 추정에서 lag가 3보다 크면 `DIR_LEFT`, -3보다 작으면 `DIR_RIGHT`, -3~3이면 `DIR_CENTER`다. 무음이거나 추정이 유효하지 않으면 `DIR_UNKNOWN`을 반환한다.
+GCC-PHAT 피크 주변 세 값을 보간해 소수 샘플 단위의 lag를 추정한다. 유효한 추정에서 lag가 0.30보다 크면 `DIR_LEFT`, -0.30보다 작으면 `DIR_RIGHT`, 그 사이면 중앙 후보다. 0.30은 좁은 마이크 간격을 위한 실험용 초기값이다. 중앙 후보에서 한 채널의 RMS가 반대쪽의 1.4배 이상이면 큰 쪽으로 판정하고, 그 외에는 `DIR_CENTER`를 유지한다. 무음이거나 추정이 유효하지 않으면 `DIR_UNKNOWN`을 반환한다. 디버그 로그의 `RMS fallback: 1`은 RMS로 방향을 보정한 경우다.
 
 [audio_dsp.h](../components/audio_dsp/include/audio_dsp.h)의 `audio_dsp_init()`을 시작 시 한 번 호출한다. 이후 한 태스크에서 `audio_dsp_read(&result)`를 반복 호출해 한 프레임씩 처리한다. 성공한 호출은 무음 프레임도 큐로 전달하며, 수신 오류는 로그에 남긴다.
 

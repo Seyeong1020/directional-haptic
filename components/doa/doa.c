@@ -21,9 +21,9 @@ direction_result_t doa_classify(
         return result;
     }
 
-    int lag = gcc_result->lag;
+    float lag = gcc_result->lag + gcc_result->lag_offset;
 
-    if (lag < -GCC_MAX_LAG ||
+    if (!isfinite(lag) || lag < -GCC_MAX_LAG ||
         lag > GCC_MAX_LAG) {
         return result;
     }

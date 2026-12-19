@@ -1,0 +1,2 @@
+run_id,started_at,checkout_commit,mode,mic_spacing_cm,speaker_distance_cm,notes
+real_002,2026-12-09T18:45:56+09:00,2217c3b8f5c2bd2d043ba94143f639158b4d853e,real,8.0,,"RMS 1.4배, 최소 신뢰도 20%"
