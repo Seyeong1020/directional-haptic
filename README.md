@@ -24,7 +24,7 @@ INMP441 → I2S/DMA → VAD → GCC-PHAT/TDOA → DOA → FreeRTOS 방향 큐 �
 
 ## Team Roles
 
-### A — Audio / DSP
+### 오세영 — Audio / DSP
 
 - I2S 및 DMA 오디오 수집
 - VAD
@@ -32,7 +32,7 @@ INMP441 → I2S/DMA → VAD → GCC-PHAT/TDOA → DOA → FreeRTOS 방향 큐 �
 - 발화 방향 분류
 - 방향 추정 정확도 분석
 
-### B — System / Haptic
+### 조민서 — System / Haptic
 
 - FreeRTOS Task 및 Queue
 - 방향 안정화
@@ -63,13 +63,3 @@ idf.py -p /dev/ttyUSB0 flash monitor
 
 기본 입력은 실제 마이크다. 마이크 없이 진동 모터를 확인하려면 `idf.py menuconfig`의 **Directional Haptic** 메뉴에서 **Use mock direction source**를 켜고 다시 빌드한다. 같은 메뉴에서 모터 핀과 진동 설정을 바꿀 수 있다.
 
-## Development Status
-
-- [x] Audio Capture 기본 구현
-- [x] VAD 구현
-- [x] GCC-PHAT 구현
-- [x] DOA 방향 분류 구현
-- [x] Audio/DSP 가상 데이터 통합 테스트
-- [ ] 실제 마이크 입력 검증
-- [x] System/Haptic 모듈 통합
-- [ ] 성능 평가 및 최적화
